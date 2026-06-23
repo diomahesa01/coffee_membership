@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "283734264620",
+    "project_id": "coffee-membership",
+    "storage_bucket": "coffee-membership.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:283734264620:android:eb4397ec7c75b437bffa89",
+        "android_client_info": {
+          "package_name": "com.example.coffee_membership"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "283734264620-cd2d2b8n72mpj9p23kdbkv2fgsoctcq0.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.coffee_membership",
+            "certificate_hash": "9854a872764a764d9fc2dd880bf5e7d58c669ab0"
+          }
+        },
+        {
+          "client_id": "283734264620-jkfvk4t77r8g3q1oe9etff7kducgclcf.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZV4aNbNge44TaDbtZLBttxFoXkkwCzvM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "283734264620-jkfvk4t77r8g3q1oe9etff7kducgclcf.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "283734264620-7r333k0je4gnphetathf713khs4u3f4d.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.coffeeMembership"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
