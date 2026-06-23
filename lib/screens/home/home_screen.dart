@@ -42,15 +42,19 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 10),
-            const Text('🎂🎉🎁',
-                style: TextStyle(fontSize: 50), textAlign: TextAlign.center),
+            const Text(
+              '🎂🎉🎁',
+              style: TextStyle(fontSize: 50),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 16),
             const Text(
               'Selamat Ulang Tahun!',
               style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF4A2C11)),
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF4A2C11),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
@@ -75,7 +79,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: const Color(0xFF6F4E37).withValues(alpha: 0.3),
                     blurRadius: 12,
                     offset: const Offset(0, 6),
-                  )
+                  ),
                 ],
               ),
               child: Column(
@@ -85,13 +89,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   Text(
                     '+$bonusPoin Poin',
                     style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 34,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 1),
+                      color: Colors.white,
+                      fontSize: 34,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1,
+                    ),
                   ),
-                  const Text('Birthday Reward',
-                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  const Text(
+                    'Birthday Reward',
+                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                  ),
                 ],
               ),
             ),
@@ -99,13 +106,18 @@ class _HomeScreenState extends State<HomeScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text('Total poin sekarang:', 
-                    style: TextStyle(color: Colors.black87, fontSize: 14)),
-                Text('$poinBaru Poin',
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, 
-                        color: Color(0xFF6F4E37),
-                        fontSize: 15)),
+                const Text(
+                  'Total poin sekarang:',
+                  style: TextStyle(color: Colors.black87, fontSize: 14),
+                ),
+                Text(
+                  '$poinBaru Poin',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF6F4E37),
+                    fontSize: 15,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 24),
@@ -120,10 +132,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   elevation: 2,
                   shadowColor: const Color(0xFF6F4E37).withValues(alpha: 0.4),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16)),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
-                child: const Text('Terima Kasih! 🎉',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'Terima Kasih! 🎉',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -144,7 +159,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _tampilkanPromoDialog(
-      String judul, String deskripsi, String kategori) {
+    String judul,
+    String deskripsi,
+    String kategori,
+  ) {
     return showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -160,7 +178,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFF6F4E37).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.campaign, color: Color(0xFF6F4E37), size: 40),
+              child: const Icon(
+                Icons.campaign,
+                color: Color(0xFF6F4E37),
+                size: 40,
+              ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -169,22 +191,34 @@ class _HomeScreenState extends State<HomeScreen> {
                 color: const Color(0xFF6F4E37),
                 borderRadius: BorderRadius.circular(20),
               ),
-              child: Text(kategori,
-                  style: const TextStyle(
-                      color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold)),
+              child: Text(
+                kategori,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               judul,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                  fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D)),
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF2D1A0D),
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               deskripsi,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey, fontSize: 14, height: 1.4),
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 14,
+                height: 1.4,
+              ),
             ),
           ],
         ),
@@ -200,9 +234,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     side: const BorderSide(color: Color(0xFF6F4E37)),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: const Text('Nanti', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Nanti',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -218,9 +256,13 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
                   ),
-                  child: const Text('Lihat Promo', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text(
+                    'Lihat Promo',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                 ),
               ),
             ],
@@ -262,8 +304,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
             if (snapshot.hasError) {
               return const Center(
-                  child: Text('Terjadi kesalahan, coba lagi', 
-                      style: TextStyle(color: Colors.grey)));
+                child: Text(
+                  'Terjadi kesalahan, coba lagi',
+                  style: TextStyle(color: Colors.grey),
+                ),
+              );
             }
 
             final user = snapshot.data;
@@ -277,7 +322,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-
                     /// HEADER
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -288,15 +332,19 @@ class _HomeScreenState extends State<HomeScreen> {
                             Text(
                               _sapaanWaktu(),
                               style: const TextStyle(
-                                  color: Colors.grey, fontSize: 14, fontWeight: FontWeight.w500),
+                                color: Colors.grey,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               user?.nama ?? 'Member',
                               style: const TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF2D1A0D)),
+                                fontSize: 26,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF2D1A0D),
+                              ),
                             ),
                           ],
                         ),
@@ -310,7 +358,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 final jumlah = notifSnapshot.data ?? 0;
                                 return GestureDetector(
                                   onTap: () => Navigator.pushNamed(
-                                      context, '/notifikasi'),
+                                    context,
+                                    '/notifikasi',
+                                  ),
                                   child: Stack(
                                     clipBehavior: Clip.none,
                                     children: [
@@ -319,19 +369,24 @@ class _HomeScreenState extends State<HomeScreen> {
                                         height: 46,
                                         decoration: BoxDecoration(
                                           color: Colors.white,
-                                          borderRadius: BorderRadius.circular(16),
+                                          borderRadius: BorderRadius.circular(
+                                            16,
+                                          ),
                                           boxShadow: [
                                             BoxShadow(
-                                              color: Colors.grey.withValues(alpha: 0.1),
+                                              color: Colors.grey.withValues(
+                                                alpha: 0.1,
+                                              ),
                                               blurRadius: 10,
                                               offset: const Offset(0, 4),
                                             ),
                                           ],
                                         ),
                                         child: const Icon(
-                                            Icons.notifications_outlined,
-                                            color: Color(0xFF6F4E37),
-                                            size: 26),
+                                          Icons.notifications_outlined,
+                                          color: Color(0xFF6F4E37),
+                                          size: 26,
+                                        ),
                                       ),
                                       if (jumlah > 0)
                                         Positioned(
@@ -373,14 +428,19 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 2,
+                                  ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.grey.withValues(alpha: 0.15),
+                                      color: Colors.grey.withValues(
+                                        alpha: 0.15,
+                                      ),
                                       blurRadius: 8,
                                       offset: const Offset(0, 4),
-                                    )
-                                  ]
+                                    ),
+                                  ],
                                 ),
                                 child: CircleAvatar(
                                   radius: 22,
@@ -414,14 +474,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         gradient: LinearGradient(
                           colors: [
                             Color(warnaGradient[0]),
-                            Color(warnaGradient[1])
+                            Color(warnaGradient[1]),
                           ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: Color(warnaGradient[0]).withValues(alpha: 0.35),
+                            color: Color(
+                              warnaGradient[0],
+                            ).withValues(alpha: 0.35),
                             blurRadius: 18,
                             offset: const Offset(0, 10),
                           ),
@@ -433,8 +495,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
                                   user?.isMember == true
@@ -447,38 +508,50 @@ class _HomeScreenState extends State<HomeScreen> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-                                const Icon(Icons.coffee,
-                                    color: Colors.white70, size: 28),
+                                const Icon(
+                                  Icons.coffee,
+                                  color: Colors.white70,
+                                  size: 28,
+                                ),
                               ],
                             ),
                             const Spacer(),
                             Text(
                               '${user?.poin ?? 0} Points',
                               style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 34,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 0.5),
+                                color: Colors.white,
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                letterSpacing: 0.5,
+                              ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               user?.nama ?? 'Member',
                               style: const TextStyle(
-                                  color: Colors.white70, fontSize: 15, fontWeight: FontWeight.w500),
+                                color: Colors.white70,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
                             const SizedBox(height: 12),
                             Row(
-                              mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text('Total Spending',
-                                    style: TextStyle(color: Colors.white60, fontSize: 13)),
+                                const Text(
+                                  'Total Spending',
+                                  style: TextStyle(
+                                    color: Colors.white60,
+                                    fontSize: 13,
+                                  ),
+                                ),
                                 Text(
                                   _formatRupiah(user?.totalTransaksi ?? 0),
                                   style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold),
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ],
                             ),
@@ -493,14 +566,19 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (user?.isMember == false)
                       GestureDetector(
                         onTap: () => Navigator.pushNamed(
-                            context, '/aktivasi-membership'),
+                          context,
+                          '/aktivasi-membership',
+                        ),
                         child: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(18),
                           decoration: BoxDecoration(
                             color: const Color(0xFFFFF9E6),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFFFE0B2), width: 1.5),
+                            border: Border.all(
+                              color: const Color(0xFFFFE0B2),
+                              width: 1.5,
+                            ),
                           ),
                           child: Row(
                             children: [
@@ -510,8 +588,11 @@ class _HomeScreenState extends State<HomeScreen> {
                                   color: const Color(0xFFFFEDB3),
                                   borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: const Icon(Icons.card_membership,
-                                    color: Color(0xFFE65100), size: 28),
+                                child: const Icon(
+                                  Icons.card_membership,
+                                  color: Color(0xFFE65100),
+                                  size: 28,
+                                ),
                               ),
                               const SizedBox(width: 14),
                               const Expanded(
@@ -521,30 +602,34 @@ class _HomeScreenState extends State<HomeScreen> {
                                     Text(
                                       'Belum jadi Member!',
                                       style: TextStyle(
-                                          fontWeight: FontWeight.bold,
-                                          fontSize: 15,
-                                          color: Color(0xFF5D4037)),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 15,
+                                        color: Color(0xFF5D4037),
+                                      ),
                                     ),
                                     SizedBox(height: 4),
                                     Text(
                                       'Daftar sekarang & dapatkan 100 poin gratis ✨',
                                       style: TextStyle(
-                                          color: Colors.grey,
-                                          fontSize: 12,
-                                          height: 1.3),
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                        height: 1.3,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                              const Icon(Icons.arrow_forward_ios,
-                                  color: Color(0xFFE65100), size: 16),
+                              const Icon(
+                                Icons.arrow_forward_ios,
+                                color: Color(0xFFE65100),
+                                size: 16,
+                              ),
                             ],
                           ),
                         ),
                       ),
 
-                    if (user?.isMember == false)
-                      const SizedBox(height: 16),
+                    if (user?.isMember == false) const SizedBox(height: 16),
 
                     /// TOMBOL TRANSAKSI
                     SizedBox(
@@ -559,9 +644,12 @@ class _HomeScreenState extends State<HomeScreen> {
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           elevation: 2,
-                          shadowColor: const Color(0xFF6F4E37).withValues(alpha: 0.3),
+                          shadowColor: const Color(
+                            0xFF6F4E37,
+                          ).withValues(alpha: 0.3),
                           shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
                       ),
                     ),
@@ -572,13 +660,17 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (user?.isMember == true)
                       _infoNaikLevel(user?.totalTransaksi ?? 0, level),
 
-                    if (user?.isMember == true)
-                      const SizedBox(height: 25),
+                    if (user?.isMember == true) const SizedBox(height: 25),
 
                     /// QUICK MENU
-                    const Text('Quick Access',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D))),
+                    const Text(
+                      'Quick Access',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D1A0D),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -592,26 +684,33 @@ class _HomeScreenState extends State<HomeScreen> {
                     const SizedBox(height: 30),
 
                     /// STATISTIK
-                    const Text('Statistik Kamu',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D))),
+                    const Text(
+                      'Statistik Kamu',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D1A0D),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
                           child: _statCard(
-                              '${user?.poin ?? 0}',
-                              'Total Poin',
-                              Icons.stars,
-                              Colors.amber.shade700),
+                            '${user?.poin ?? 0}',
+                            'Total Poin',
+                            Icons.stars,
+                            Colors.amber.shade700,
+                          ),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
                           child: _statCard(
-                              _formatRupiah(user?.totalTransaksi ?? 0),
-                              'Total Transaksi',
-                              Icons.receipt_long,
-                              const Color(0xFF2E7D32)),
+                            _formatRupiah(user?.totalTransaksi ?? 0),
+                            'Total Transaksi',
+                            Icons.receipt_long,
+                            const Color(0xFF2E7D32),
+                          ),
                         ),
                       ],
                     ),
@@ -622,40 +721,50 @@ class _HomeScreenState extends State<HomeScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text('Special Promo',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF2D1A0D))),
+                        const Text(
+                          'Special Promo',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2D1A0D),
+                          ),
+                        ),
                         GestureDetector(
-                          onTap: () =>
-                              Navigator.pushNamed(context, '/promo'),
+                          onTap: () => Navigator.pushNamed(context, '/promo'),
                           child: const Text(
                             'Lihat Semua',
                             style: TextStyle(
-                                color: Color(0xFF6F4E37), fontSize: 13, fontWeight: FontWeight.bold),
+                              color: Color(0xFF6F4E37),
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ],
                     ),
                     const SizedBox(height: 16),
-                    promoCard('Double Point Day',
-                        'Get 2x points for every purchase'),
+                    promoCard(
+                      'Double Point Day',
+                      'Get 2x points for every purchase',
+                    ),
                     const SizedBox(height: 12),
-                    promoCard('New Signature Menu',
-                        '20% discount for members'),
+                    promoCard('New Signature Menu', '20% discount for members'),
 
                     const SizedBox(height: 30),
 
                     /// REWARD
-                    const Text('Available Rewards',
-                        style: TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D))),
+                    const Text(
+                      'Available Rewards',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF2D1A0D),
+                      ),
+                    ),
                     const SizedBox(height: 16),
                     rewardCard('Free Americano', 100, user?.poin ?? 0),
                     rewardCard('Free Croissant', 150, user?.poin ?? 0),
-                    rewardCard(
-                        'Exclusive Tumbler', 500, user?.poin ?? 0),
+                    rewardCard('Exclusive Tumbler', 500, user?.poin ?? 0),
 
                     const SizedBox(height: 24),
                   ],
@@ -692,8 +801,13 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Icon(Icons.workspace_premium, color: Colors.indigo),
             SizedBox(width: 10),
-            Text('Kamu sudah di level tertinggi! 🏆',
-                style: TextStyle(color: Colors.indigo, fontWeight: FontWeight.bold)),
+            Text(
+              'Kamu sudah di level tertinggi! 🏆',
+              style: TextStyle(
+                color: Colors.indigo,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       );
@@ -707,7 +821,9 @@ class _HomeScreenState extends State<HomeScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF6F4E37).withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF6F4E37).withValues(alpha: 0.12)),
+        border: Border.all(
+          color: const Color(0xFF6F4E37).withValues(alpha: 0.12),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -715,13 +831,21 @@ class _HomeScreenState extends State<HomeScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Menuju $levelBerikut',
-                  style: const TextStyle(
-                      color: Color(0xFF4A2C11),
-                      fontWeight: FontWeight.bold)),
-              Text('Sisa ${_formatRupiah(sisa < 0 ? 0 : sisa)}',
-                  style: const TextStyle(
-                      color: Color(0xFF6F4E37), fontSize: 12, fontWeight: FontWeight.w500)),
+              Text(
+                'Menuju $levelBerikut',
+                style: const TextStyle(
+                  color: Color(0xFF4A2C11),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'Sisa ${_formatRupiah(sisa < 0 ? 0 : sisa)}',
+                style: const TextStyle(
+                  color: Color(0xFF6F4E37),
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 10),
@@ -730,8 +854,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: LinearProgressIndicator(
               value: progress > 1 ? 1 : progress,
               backgroundColor: const Color(0xFF6F4E37).withValues(alpha: 0.15),
-              valueColor:
-                  const AlwaysStoppedAnimation<Color>(Color(0xFF6F4E37)),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                Color(0xFF6F4E37),
+              ),
               minHeight: 8,
             ),
           ),
@@ -740,8 +865,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _statCard(
-      String value, String label, IconData icon, Color color) {
+  Widget _statCard(String value, String label, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -749,9 +873,10 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.06),
-              blurRadius: 12,
-              offset: const Offset(0, 4)),
+            color: Colors.grey.withValues(alpha: 0.06),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -766,13 +891,23 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Icon(icon, color: color, size: 24),
           ),
           const SizedBox(height: 12),
-          Text(value,
-              style: const TextStyle(
-                  fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2D1A0D))),
+          Text(
+            value,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              color: Color(0xFF2D1A0D),
+            ),
+          ),
           const SizedBox(height: 2),
-          Text(label,
-              style:
-                  const TextStyle(color: Colors.grey, fontSize: 12, fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: const TextStyle(
+              color: Colors.grey,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -791,15 +926,23 @@ class _HomeScreenState extends State<HomeScreen> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                    color: Colors.grey.withValues(alpha: 0.12),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4)),
+                  color: Colors.grey.withValues(alpha: 0.12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
             child: Icon(icon, color: const Color(0xFF6F4E37), size: 26),
           ),
           const SizedBox(height: 10),
-          Text(title, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF4A2C11))),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF4A2C11),
+            ),
+          ),
         ],
       ),
     );
@@ -815,19 +958,36 @@ class _HomeScreenState extends State<HomeScreen> {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-                color: Colors.grey.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 2)),
+              color: Colors.grey.withValues(alpha: 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 2),
+            ),
           ],
         ),
         child: ListTile(
-          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D))),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 6,
+          ),
+          title: Text(
+            title,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2D1A0D),
+            ),
+          ),
           subtitle: Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+            child: Text(
+              subtitle,
+              style: const TextStyle(color: Colors.grey, fontSize: 13),
+            ),
           ),
-          trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+          trailing: const Icon(
+            Icons.arrow_forward_ios,
+            size: 14,
+            color: Colors.grey,
+          ),
         ),
       ),
     );
@@ -842,9 +1002,10 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 2)),
+            color: Colors.grey.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 2),
+          ),
         ],
       ),
       child: ListTile(
@@ -852,21 +1013,32 @@ class _HomeScreenState extends State<HomeScreen> {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: (bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey).withValues(alpha: 0.1),
+            color: (bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey)
+                .withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.redeem,
-              color: bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey, size: 24),
+          child: Icon(
+            Icons.redeem,
+            color: bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey,
+            size: 24,
+          ),
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF2D1A0D))),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF2D1A0D),
+          ),
+        ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(
             '$pointDibutuhkan Poin',
             style: TextStyle(
-                color: bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey,
-                fontWeight: FontWeight.bold,
-                fontSize: 13),
+              color: bisaDitukar ? const Color(0xFF6F4E37) : Colors.grey,
+              fontWeight: FontWeight.bold,
+              fontSize: 13,
+            ),
           ),
         ),
         trailing: bisaDitukar
@@ -876,14 +1048,24 @@ class _HomeScreenState extends State<HomeScreen> {
                   backgroundColor: const Color(0xFF6F4E37),
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
-                child: const Text('Tukar', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                child: const Text(
+                  'Tukar',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
               )
             : Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade100,
                   borderRadius: BorderRadius.circular(8),
@@ -891,7 +1073,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Text(
                   'Kurang ${pointDibutuhkan - poinUser} poin',
                   style: const TextStyle(
-                      color: Colors.grey, fontSize: 11, fontWeight: FontWeight.w500),
+                    color: Colors.grey,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ),
       ),
