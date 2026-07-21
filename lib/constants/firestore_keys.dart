@@ -1,0 +1,31 @@
+class FirestoreKeys {
+  static const String users = 'users';
+  static const String transactions = 'transactions';
+  static const String walletTransactions = 'wallet_transactions';
+  static const String pointTransactions = 'point_transactions';
+  static const String memberships = 'memberships';
+  static const String membershipHistory = 'membership_history';
+  static const String rewards = 'rewards';
+  static const String rewardRedemptions = 'reward_redemptions';
+  static const String promotions = 'promotions';
+  static const String coupons = 'coupons';
+  static const String challenges = 'challenges';
+  static const String challengeProgress = 'challenge_progress';
+  static const String referrals = 'referrals';
+  static const String notifications = 'notifications';
+  static const String appSettings = 'app_settings';
+  static const String auditLogs = 'audit_logs';
+  static const String featureFlags = 'feature_flags';
+  static const String stampCards = 'stamp_cards';
+  static const String loyaltyTiers = 'loyalty_tiers';
+  static const String achievements = 'achievements';
+  static const String userAchievements = 'user_achievements';
+  static const String xpTransactions = 'xp_transactions';
+  static const String dailyStreaks = 'daily_streaks';
+  static const String outlets = 'outlets';
+  static const String passportVisits = 'passport_visits';
+  static const String subscriptionPlans = 'subscription_plans';
+  static const String userSubscriptions = 'user_subscriptions';
+  static const String aiRecommendations = 'ai_recommendations';
+  static const String predictiveNotifications = 'predictive_notifications';
+}

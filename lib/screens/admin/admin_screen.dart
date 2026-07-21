@@ -1,39 +1,62 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'admin_dashboard_screen.dart';
+import 'admin_kasir_screen.dart';
 import 'admin_member_screen.dart';
-import 'admin_promo_screen.dart';
-import 'admin_challenge_screen.dart';
+import 'admin_event_screen.dart';
 import 'admin_reward_screen.dart';
-import 'admin_notification_screen.dart'; // ← tambah
-import '../../services/admin_service.dart';
+import 'admin_menu_screen.dart';
+import '../../providers/admin_provider.dart';
+import '../../mixins/role_validation_mixin.dart';
+import '../../constants/admin_design.dart';
 
-class AdminScreen extends StatefulWidget {
+class AdminScreen extends ConsumerStatefulWidget {
   const AdminScreen({super.key});
 
   @override
-  State<AdminScreen> createState() => _AdminScreenState();
+  ConsumerState<AdminScreen> createState() => _AdminScreenState();
 }
 
-class _AdminScreenState extends State<AdminScreen> {
-  final AdminService _adminService = AdminService();
+class _AdminScreenState extends ConsumerState<AdminScreen>
+    with RoleValidationMixin {
+
+  @override
+  void initState() {
+    super.initState();
+    validateRole('admin');
+  }
   int _currentIndex = 0;
 
   final List<Widget> _screens = const [
     AdminDashboardScreen(),
+    AdminKasirScreen(),
     AdminMemberScreen(),
-    AdminPromoScreen(),
-    AdminChallengeScreen(),
+    AdminEventScreen(),
     AdminRewardScreen(),
-    AdminNotificationScreen(), // ← tambah
   ];
 
   final List<_NavItem> _navItems = const [
-    _NavItem(icon: Icons.dashboard, label: 'Dashboard'),
-    _NavItem(icon: Icons.people, label: 'Member'),
-    _NavItem(icon: Icons.campaign, label: 'Promo'),
-    _NavItem(icon: Icons.flag, label: 'Challenge'),
-    _NavItem(icon: Icons.card_giftcard, label: 'Reward'),
-    _NavItem(icon: Icons.notifications, label: 'Notif'), // ← tambah
+    _NavItem(
+        icon: Icons.home_outlined,
+        activeIcon: Icons.home_rounded,
+        label: 'Home'),
+    _NavItem(
+        icon: Icons.badge_outlined,
+        activeIcon: Icons.badge,
+        label: 'Kasir'),
+    _NavItem(
+        icon: Icons.people_outline,
+        activeIcon: Icons.people,
+        label: 'Member'),
+    _NavItem(
+        icon: Icons.event_outlined,
+        activeIcon: Icons.event,
+        label: 'Event'),
+    _NavItem(
+        icon: Icons.card_giftcard_outlined,
+        activeIcon: Icons.card_giftcard,
+        label: 'Reward'),
   ];
 
   Future<void> _logout() async {
@@ -49,21 +72,28 @@ class _AdminScreenState extends State<AdminScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Logout',
-                style: TextStyle(color: Colors.red)),
+            child:
+                const Text('Logout', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
 
     if (konfirmasi == true) {
-      await _adminService.logout();
+      await ref.read(adminServiceProvider).logout();
       if (mounted) Navigator.pushReplacementNamed(context, '/');
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (!isRoleValidated) {
+      return Scaffold(
+        backgroundColor: AdminStyle.bg,
+        body: AdminStyle.loadingState(),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Row(
@@ -75,20 +105,40 @@ class _AdminScreenState extends State<AdminScreen> {
                 color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Text('ADMIN',
-                  style: TextStyle(
+              child: Text('ADMIN',
+                  style: GoogleFonts.poppins(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      letterSpacing: 1)),
+                      letterSpacing: 1,
+                      color: Colors.white)),
             ),
             const SizedBox(width: 10),
-            const Text('Panel Manajemen'),
+            Text(
+              _navItems[_currentIndex].label,
+              style: GoogleFonts.montserrat(
+                fontWeight: FontWeight.w700,
+                fontSize: 16,
+                color: Colors.white,
+              ),
+            ),
           ],
         ),
-        backgroundColor: Colors.brown.shade800,
+        backgroundColor: AdminStyle.primary,
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
+          IconButton(
+            icon: const Icon(Icons.restaurant_menu),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AdminMenuScreen(),
+                ),
+              );
+            },
+            tooltip: 'Input Menu',
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: _logout,
@@ -100,68 +150,79 @@ class _AdminScreenState extends State<AdminScreen> {
         index: _currentIndex,
         children: _screens,
       ),
-      bottomNavigationBar: Container(
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children:
+                List.generate(_navItems.length, (index) {
+              final item = _navItems[index];
+              final selected = index == _currentIndex;
+              return _navButton(item, selected, () {
+                setState(() => _currentIndex = index);
+              });
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _navButton(
+      _NavItem item, bool selected, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeInOut,
+        padding:
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         decoration: BoxDecoration(
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withValues(alpha: 0.15),
-              blurRadius: 15,
-              offset: const Offset(0, -3),
+          color: selected
+              ? AdminStyle.primary.withValues(alpha: 0.08)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AdminStyle.cardRadius),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              selected ? item.activeIcon : item.icon,
+              color: selected ? AdminStyle.primary : AdminStyle.muted,
+              size: 22,
+            ),
+            const SizedBox(height: 4),
+            Text(
+              item.label,
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              style: GoogleFonts.poppins(
+                fontSize: 10,
+                color: selected ? AdminStyle.primary : AdminStyle.muted,
+                fontWeight:
+                    selected ? FontWeight.bold : FontWeight.w500,
+              ),
             ),
           ],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: List.generate(_navItems.length, (index) {
-                final item = _navItems[index];
-                final selected = index == _currentIndex;
-                return GestureDetector(
-                  onTap: () => setState(() => _currentIndex = index),
-                  behavior: HitTestBehavior.opaque,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    width: 65,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Colors.brown.shade50
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          item.icon,
-                          color: selected
-                              ? Colors.brown.shade800
-                              : Colors.grey,
-                          size: 22,
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.label,
-                          style: TextStyle(
-                            fontSize: 10,
-                            color: selected
-                                ? Colors.brown.shade800
-                                : Colors.grey,
-                            fontWeight: selected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
         ),
       ),
     );
@@ -170,6 +231,12 @@ class _AdminScreenState extends State<AdminScreen> {
 
 class _NavItem {
   final IconData icon;
+  final IconData activeIcon;
   final String label;
-  const _NavItem({required this.icon, required this.label});
+
+  const _NavItem({
+    required this.icon,
+    required this.activeIcon,
+    required this.label,
+  });
 }

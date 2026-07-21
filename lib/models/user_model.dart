@@ -9,7 +9,8 @@ class UserModel {
   final int totalTransaksi;
   final String kodeReferral;
   final int totalReferral;
-  final bool isMember; // ✅ field baru
+  final bool isMember;
+  final int saldo; // ✅ Field saldo
 
   UserModel({
     required this.uid,
@@ -22,7 +23,8 @@ class UserModel {
     required this.totalTransaksi,
     required this.kodeReferral,
     required this.totalReferral,
-    required this.isMember, // ✅ field baru
+    required this.isMember, 
+    required this.saldo, // ✅ Wajib diisi saat membuat objek UserModel
   });
 
   static String hitungLevel(int totalTransaksi) {
@@ -59,7 +61,8 @@ class UserModel {
       totalTransaksi: data['totalTransaksi'] ?? 0,
       kodeReferral: data['kodeReferral'] ?? '',
       totalReferral: data['totalReferral'] ?? 0,
-      isMember: data['isMember'] ?? false, // ✅ field baru
+      isMember: data['isMember'] ?? false, 
+      saldo: data['saldo'] ?? 0, // ✅ Data saldo diambil dari Firestore (Default 0 jika kosong)
     );
   }
 }

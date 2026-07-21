@@ -1,40 +1,53 @@
+import 'package:flutter/cupertino.dart'; // Menambahkan Cupertino untuk iOS UI Feel
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../services/auth_service.dart';
+import '../../providers/auth_provider.dart';
 
-class RegisterScreen extends StatefulWidget {
+class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
 
   @override
-  State<RegisterScreen> createState() => _RegisterScreenState();
+  ConsumerState<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> {
+class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final AuthService _authService = AuthService();
 
   bool _isLoading = false;
   bool _obscurePassword = true;
   String _errorMessage = '';
 
-  // ── Color palette (Disamakan persis dengan LoginScreen) ──
-  static const Color _bgDark    = Color(0xFF1B3A2D); // Forest green
-  static const Color _accent    = Color(0xFFC9967A); // Rose gold
-  static const Color _cream     = Color(0xFFF8F3EA); // Cream white
-  static const Color _cardBg    = Color(0xFFFFFBF5); // Card background
-  static const Color _fieldBg   = Color(0xFFF0EBE3); // Input field background
-  static const Color _textMuted = Color(0xFF9B8E85); // Muted text
+  // ── Color palette Premium Minimalist White (MATCHED TO LOGIN) ──────────────
+  static const Color _bgLight     = Color(0xFFFFFFFF); // Pure White Background
+  static const Color _cardBg      = Color(0xFFFFFFFF); // Borderless Premium Card
+  static const Color _fieldBg     = Color(0xFFF2F2F7); // iOS Thick System Gray
 
+  static const Color _primaryDark = Color(0xFF04383F); // Teal Gelap untuk teks & elemen utama
+  static const Color _accent      = Color(0xFFC9967A); // Rose Gold untuk tombol utama
+  static const Color _textMuted   = Color(0xFF8E8E93); // iOS Muted Gray
+
+  // ── Fungsi Proses Registrasi Akun ──────────────────────────────────────────
   Future<void> _register() async {
-    final nama = _nameController.text.trim();
+    final name = _nameController.text.trim();
+    final username = _usernameController.text.trim();
     final email = _emailController.text.trim();
     final password = _passwordController.text.trim();
 
-    if (nama.isEmpty || email.isEmpty || password.isEmpty) {
+    if (name.isEmpty || username.isEmpty || email.isEmpty || password.isEmpty) {
       setState(() {
         _errorMessage = 'Semua data wajib diisi!';
+      });
+      return;
+    }
+
+    if (username.contains(' ') || username.contains('@')) {
+      setState(() {
+        _errorMessage = 'Username tidak boleh mengandung spasi atau karakter @!';
       });
       return;
     }
@@ -45,22 +58,25 @@ class _RegisterScreenState extends State<RegisterScreen> {
     });
 
     try {
-      print("LOG: Memulai proses registrasi akun...");
-      final user = await _authService.registerAkun(
+      final user = await ref.read(authServiceProvider).registerAkun(
         email: email,
         password: password,
-        nama: nama,
+        nama: name,
+        username: username,
       );
 
       if (user != null) {
-        print("LOG: Registrasi sukses, UID: ${user.uid}. Mengarahkan ke Home.");
         if (mounted) {
-          // Setelah berhasil daftar, langsung arahkan ke halaman home/user
-          Navigator.pushReplacementNamed(context, '/home');
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Akun berhasil dibuat! Silakan login.'),
+              backgroundColor: Color(0xFF2E7D32),
+            ),
+          );
+          Navigator.pop(context);
         }
       }
     } catch (e) {
-      print("LOG ERROR REGISTER: $e");
       setState(() {
         _errorMessage = e.toString();
       });
@@ -69,7 +85,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
         setState(() {
           _isLoading = false;
         });
-        print("LOG: Proses registrasi selesai.");
       }
     }
   }
@@ -77,6 +92,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -85,199 +101,133 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: _bgDark,
-      body: Stack(
-        children: [
-          _buildBackground(),
-          SafeArea(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  const SizedBox(height: 40),
-                  _buildHeader(),
-                  const SizedBox(height: 32),
-                  _buildRegisterCard(),
-                  const SizedBox(height: 32),
-                ],
-              ),
-            ),
+      backgroundColor: _bgLight,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () => Navigator.pop(context),
+          child: const Icon(Icons.arrow_back_ios_new_rounded, color: _primaryDark, size: 20),
+        ),
+      ),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              const SizedBox(height: 10),
+              _buildHeader(),
+              const SizedBox(height: 24),
+              _buildRegisterCard(),
+              const SizedBox(height: 32),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
-  // ── Elemen Lingkaran Latar Belakang ──────────────────────────
-  Widget _buildBackground() {
-    return SizedBox.expand(
-      child: Stack(
-        children: [
-          Container(color: _bgDark),
-          Positioned(
-            top: -50,
-            right: -50,
-            child: _circle(190, 0.13),
-          ),
-          Positioned(
-            top: 120,
-            right: 28,
-            child: _circle(65, 0.08),
-          ),
-          Positioned(
-            top: 450,
-            left: -25,
-            child: _circle(130, 0.06),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _circle(double size, double opacity) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: _accent.withOpacity(opacity),
-      ),
-    );
-  }
-
-  // ── Brand Header ────────────────────────────────────────────
   Widget _buildHeader() {
     return Column(
       children: [
-        Container(
-          width: 62,
-          height: 62,
-          decoration: BoxDecoration(
-            color: _accent.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: _accent.withOpacity(0.3), width: 1.5),
-          ),
-          child: const Icon(Icons.coffee, color: _accent, size: 30),
-        ),
-        const SizedBox(height: 16),
         Text(
-          'THINK COFFEE',
+          'CREATE ACCOUNT',
           style: GoogleFonts.montserrat(
-            fontSize: 28,
-            fontWeight: FontWeight.w900,
-            color: _cream,
-            letterSpacing: 3,
+            fontSize: 24,
+            fontWeight: FontWeight.w800,
+            color: _primaryDark,
+            letterSpacing: 1.5,
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          'START YOUR REWARD JOURNEY',
+          'Join the Think Coffee ritual',
           style: GoogleFonts.poppins(
-            fontSize: 11,
-            fontWeight: FontWeight.w600,
-            color: _cream.withOpacity(0.4),
-            letterSpacing: 1.5,
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: _textMuted,
+            letterSpacing: 0.5,
           ),
         ),
       ],
     );
   }
 
-  // ── Main Register Card ──────────────────────────────────────
   Widget _buildRegisterCard() {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
+      margin: const EdgeInsets.symmetric(horizontal: 24),
       decoration: BoxDecoration(
         color: _cardBg,
-        borderRadius: BorderRadius.circular(28),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.22),
-            blurRadius: 40,
-            offset: const Offset(0, 18),
+            color: const Color(0xFF000000).withOpacity(0.03), // Soft shadow ultra tipis
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Column(
-                children: [
-                  Text(
-                    'Create Account',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.playfairDisplay(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      color: _bgDark,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Sign up to get 100 welcome points',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.poppins(
-                      fontSize: 13, 
-                      fontWeight: FontWeight.w500,
-                      color: _textMuted,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Field Nama Lengkap
             _fieldLabel('FULL NAME'),
             const SizedBox(height: 8),
-            _textField(
+            _buildCupertinoField(
               controller: _nameController,
-              hint: 'John Doe',
+              placeholder: 'John Doe',
               icon: Icons.person_outline_rounded,
               keyboardType: TextInputType.name,
             ),
             const SizedBox(height: 16),
 
-            // Field Email
-            _fieldLabel('EMAIL'),
+            _fieldLabel('USERNAME'),
             const SizedBox(height: 8),
-            _textField(
+            _buildCupertinoField(
+              controller: _usernameController,
+              placeholder: 'johndoe123',
+              icon: Icons.alternate_email_rounded,
+              keyboardType: TextInputType.text,
+            ),
+            const SizedBox(height: 16),
+
+            _fieldLabel('EMAIL ADDRESS'),
+            const SizedBox(height: 8),
+            _buildCupertinoField(
               controller: _emailController,
-              hint: 'your@email.com',
+              placeholder: 'your@email.com',
               icon: Icons.mail_outline_rounded,
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 16),
 
-            // Field Password
             _fieldLabel('PASSWORD'),
             const SizedBox(height: 8),
-            _passwordField(),
-            const SizedBox(height: 8),
-
-            // Baris Pesan Error
+            _buildCupertinoPasswordField(),
+            
+            // ── Error Message Banner ─────────────────────────────────────────
             if (_errorMessage.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 16),
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.red.shade50,
+                    color: const Color(0xFFFFEAEA),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.red.shade200),
+                    border: Border.all(color: const Color(0xFFFF3B30).withOpacity(0.2)),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: Colors.red, size: 18),
+                      const Icon(Icons.error_outline, color: Color(0xFFFF3B30), size: 18),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage,
                           style: GoogleFonts.poppins(
-                            color: Colors.red, 
-                            fontSize: 13,
+                            color: const Color(0xFFFF3B30),
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w500,
                           ),
                         ),
@@ -286,13 +236,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                 ),
               ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 28),
 
-            // Tombol Sign Up
             _signUpButton(),
             const SizedBox(height: 24),
 
-            // Link Kembali ke Login
             _loginLink(),
           ],
         ),
@@ -306,74 +254,76 @@ class _RegisterScreenState extends State<RegisterScreen> {
       style: GoogleFonts.poppins(
         fontSize: 11,
         fontWeight: FontWeight.w800,
-        color: _bgDark,
+        color: _primaryDark,
         letterSpacing: 0.5,
       ),
     );
   }
 
-  Widget _textField({
+  Widget _buildCupertinoField({
     required TextEditingController controller,
-    required String hint,
+    required String placeholder,
     required IconData icon,
     required TextInputType keyboardType,
   }) {
-    return Container(
+    return CupertinoTextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      placeholder: placeholder,
+      placeholderStyle: GoogleFonts.poppins(
+        color: _textMuted.withOpacity(0.5),
+        fontSize: 14,
+      ),
+      style: GoogleFonts.poppins(
+        fontSize: 14,
+        color: _primaryDark,
+        fontWeight: FontWeight.w500,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      prefix: Padding(
+        padding: const EdgeInsets.only(left: 14),
+        child: Icon(icon, color: _textMuted, size: 19),
+      ),
       decoration: BoxDecoration(
         color: _fieldBg,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: GoogleFonts.poppins(fontSize: 14, color: _bgDark, fontWeight: FontWeight.w500),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: GoogleFonts.poppins(
-            color: _textMuted.withOpacity(0.55),
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-          prefixIcon: Icon(icon, color: _textMuted, size: 19),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-        ),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }
 
-  Widget _passwordField() {
-    return Container(
+  Widget _buildCupertinoPasswordField() {
+    return CupertinoTextField(
+      controller: _passwordController,
+      obscureText: _obscurePassword,
+      placeholder: '••••••••',
+      placeholderStyle: GoogleFonts.poppins(
+        color: _textMuted.withOpacity(0.5),
+        fontSize: 14,
+      ),
+      style: GoogleFonts.poppins(
+        fontSize: 14,
+        color: _primaryDark,
+        fontWeight: FontWeight.w500,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      prefix: const Padding(
+        padding: EdgeInsets.only(left: 14),
+        child: Icon(Icons.lock_outline_rounded, color: _textMuted, size: 19),
+      ),
+      suffix: GestureDetector(
+        onTap: () => setState(() => _obscurePassword = !_obscurePassword),
+        child: Padding(
+          padding: const EdgeInsets.only(right: 14),
+          child: Icon(
+            _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+            color: _textMuted,
+            size: 19,
+          ),
+        ),
+      ),
       decoration: BoxDecoration(
         color: _fieldBg,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: TextField(
-        controller: _passwordController,
-        obscureText: _obscurePassword,
-        style: GoogleFonts.poppins(fontSize: 14, color: _bgDark, fontWeight: FontWeight.w500),
-        decoration: InputDecoration(
-          hintText: '••••••••',
-          hintStyle: GoogleFonts.poppins(
-            color: _textMuted.withOpacity(0.55),
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-          prefixIcon: const Icon(Icons.lock_outline_rounded, color: _textMuted, size: 19),
-          suffixIcon: GestureDetector(
-            onTap: () => setState(() => _obscurePassword = !_obscurePassword),
-            child: Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Icon(
-                _obscurePassword ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                color: _textMuted,
-                size: 19,
-              ),
-            ),
-          ),
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-         ),
+        borderRadius: BorderRadius.circular(12),
       ),
     );
   }
@@ -381,30 +331,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget _signUpButton() {
     return SizedBox(
       width: double.infinity,
-      height: 52,
-      child: ElevatedButton(
+      child: CupertinoButton(
+        padding: const EdgeInsets.symmetric(vertical: 14),
+        color: _accent, // Menggunakan Rose Gold mewah
+        borderRadius: BorderRadius.circular(12),
         onPressed: _isLoading ? null : _register,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: _bgDark,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
-        ),
         child: _isLoading
-            ? const SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
-              )
+            ? const CupertinoActivityIndicator(color: Colors.white)
             : Text(
                 'Sign Up',
                 style: GoogleFonts.poppins(
                   fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
                 ),
               ),
-      ),
+    ),
     );
   }
 
@@ -417,12 +359,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
           children: [
             WidgetSpan(
               child: GestureDetector(
-                onTap: () => Navigator.pop(context), // Kembali ke halaman Login
+                onTap: () => Navigator.pop(context),
                 child: Text(
                   'Sign In',
                   style: GoogleFonts.poppins(
                     fontSize: 13,
-                    color: _bgDark,
+                    color: _primaryDark,
                     fontWeight: FontWeight.w800,
                   ),
                 ),

@@ -8,6 +8,9 @@ class PromoModel {
   final DateTime tanggalMulai;
   final DateTime tanggalSelesai;
   final bool aktif;
+  final String syaratKetentuan;
+  final String? gambar;
+  final DateTime? updatedAt;
 
   PromoModel({
     required this.id,
@@ -17,6 +20,9 @@ class PromoModel {
     required this.tanggalMulai,
     required this.tanggalSelesai,
     required this.aktif,
+    this.syaratKetentuan = '',
+    this.gambar,
+    this.updatedAt,
   });
 
   bool get sedangBerlangsung {
@@ -34,6 +40,14 @@ class PromoModel {
     return DateTime.now().isAfter(tanggalSelesai);
   }
 
+  String get status {
+    if (!aktif) return 'nonaktif';
+    if (sedangBerlangsung) return 'sedang_berlangsung';
+    if (akanDatang) return 'akan_datang';
+    if (sudahBerakhir) return 'sudah_berakhir';
+    return 'nonaktif';
+  }
+
   factory PromoModel.fromFirestore(Map<String, dynamic> data, String id) {
     return PromoModel(
       id: id,
@@ -47,6 +61,11 @@ class PromoModel {
           ? (data['tanggalSelesai'] as Timestamp).toDate()
           : DateTime.now(),
       aktif: data['aktif'] ?? true,
+      syaratKetentuan: data['syaratKetentuan'] ?? '',
+      gambar: data['gambar'],
+      updatedAt: data['updatedAt'] != null
+          ? (data['updatedAt'] as Timestamp).toDate()
+          : null,
     );
   }
 }

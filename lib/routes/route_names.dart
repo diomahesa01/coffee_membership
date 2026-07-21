@@ -1,0 +1,32 @@
+class RouteNames {
+  static const String splash = '/splash';
+  static const String onboarding = '/onboarding';
+  static const String login = '/';
+  static const String register = '/register';
+  static const String guest = '/guest';
+  static const String home = '/home';
+  static const String qr = '/qr';
+  static const String transaksi = '/transaksi';
+  static const String reward = '/reward';
+  static const String referral = '/referral';
+  static const String profile = '/profile';
+  static const String promo = '/promo';
+  static const String challenge = '/challenge';
+  static const String event = '/event';
+  static const String aktivasiMembership = '/aktivasi-membership';
+  static const String notification = '/notifikasi';
+  static const String admin = '/admin';
+  static const String forgotPassword = '/forgot-password';
+  static const String kasir = '/kasir';
+  static const String wallet = '/wallet';
+  static const String coupons = '/coupons';
+  static const String stampCard = '/stamp-card';
+  static const String loyaltyLevels = '/loyalty-levels';
+  static const String achievements = '/achievements';
+  static const String gamification = '/gamification';
+  static const String passport = '/passport';
+  static const String subscriptions = '/subscriptions';
+  static const String aiInsights = '/ai-insights';
+  static const String smartCampaign = '/smart-campaign';
+  static const String predictiveAnalytics = '/predictive-analytics';
+}

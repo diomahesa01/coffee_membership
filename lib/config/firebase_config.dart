@@ -1,0 +1,29 @@
+class FirebaseConfig {
+  static const String usersCollection = 'users';
+  static const String transactionsCollection = 'transactions';
+  static const String walletTransactionsCollection = 'wallet_transactions';
+  static const String pointTransactionsCollection = 'point_transactions';
+  static const String rewardsCollection = 'rewards';
+  static const String rewardRedemptionsCollection = 'reward_redemptions';
+  static const String promotionsCollection = 'promotions';
+  static const String couponsCollection = 'coupons';
+  static const String challengesCollection = 'challenges';
+  static const String challengeProgressCollection = 'challenge_progress';
+  static const String referralsCollection = 'referrals';
+  static const String notificationsCollection = 'notifications';
+  static const String appSettingsCollection = 'app_settings';
+  static const String auditLogsCollection = 'audit_logs';
+  static const String featureFlagsCollection = 'feature_flags';
+  static const String stampCardsCollection = 'stamp_cards';
+  static const String loyaltyTiersCollection = 'loyalty_tiers';
+  static const String achievementsCollection = 'achievements';
+  static const String userAchievementsCollection = 'user_achievements';
+  static const String xpTransactionsCollection = 'xp_transactions';
+  static const String dailyStreaksCollection = 'daily_streaks';
+  static const String outletsCollection = 'outlets';
+  static const String passportVisitsCollection = 'passport_visits';
+  static const String subscriptionPlansCollection = 'subscription_plans';
+  static const String userSubscriptionsCollection = 'user_subscriptions';
+  static const String aiRecommendationsCollection = 'ai_recommendations';
+  static const String predictiveNotificationsCollection = 'predictive_notifications';
+}

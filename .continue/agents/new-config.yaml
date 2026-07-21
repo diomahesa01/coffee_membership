@@ -1,0 +1,21 @@
+name: Local AI Assistant
+schema: v1
+models:
+  - name: Qwen 3.6 Chat
+    provider: ollama
+    model: qwen3.6:latest
+    roles:
+      - chat
+      - edit
+      - apply
+
+  - name: Qwen 3.6 Autocomplete
+    provider: ollama
+    model: qwen3.6:latest
+    roles:
+      - autocomplete
+
+contextProviders:
+  - name: code
+  - name: docs
+  - name: terminal

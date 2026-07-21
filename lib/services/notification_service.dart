@@ -232,6 +232,149 @@ class NotificationService {
 
   // ============ STREAM NOTIF BELUM DIBACA ============
 
+  // ============ KIRIM NOTIFIKASI PERSONALISASI ============
+
+  Future<void> kirimNotifikasiPersonal({
+    required String title,
+    required String body,
+    required String tipe,
+    String? targetUid,
+    String? targetTier,
+    Map<String, String>? data,
+  }) async {
+    final batch = _firestore.batch();
+
+    if (targetUid != null) {
+      final notifRef = _firestore.collection('notifications').doc();
+      batch.set(notifRef, {
+        'judul': title,
+        'isi': body,
+        'tipe': tipe,
+        'targetType': 'specific_user',
+        'targetId': targetUid,
+        'aktif': true,
+        'waktu': FieldValue.serverTimestamp(),
+        'createdBy': 'system',
+        'personalized': true,
+      });
+    } else if (targetTier != null) {
+      final snapshot = await _firestore
+          .collection('users')
+          .where('level', isEqualTo: targetTier)
+          .where('isMember', isEqualTo: true)
+          .get();
+
+      for (final userDoc in snapshot.docs) {
+        final notifRef = _firestore.collection('notifications').doc();
+        batch.set(notifRef, {
+          'judul': title,
+          'isi': body,
+          'tipe': tipe,
+          'targetType': 'membership_tier',
+          'targetId': userDoc.id,
+          'tier': targetTier,
+          'aktif': true,
+          'waktu': FieldValue.serverTimestamp(),
+          'createdBy': 'system',
+          'personalized': true,
+        });
+      }
+    } else {
+      final notifRef = _firestore.collection('notifications').doc();
+      batch.set(notifRef, {
+        'judul': title,
+        'isi': body,
+        'tipe': tipe,
+        'targetType': 'all_users',
+        'aktif': true,
+        'waktu': FieldValue.serverTimestamp(),
+        'createdBy': 'system',
+        'personalized': false,
+      });
+    }
+
+    await batch.commit();
+  }
+
+  Future<void> kirimNotifikasiUlangTahun() async {
+    final now = DateTime.now();
+    final todayMonth = now.month;
+    final todayDay = now.day;
+
+    final snapshot = await _firestore
+        .collection('users')
+        .where('isMember', isEqualTo: true)
+        .get();
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final tglLahir = (data['tanggalLahir'] as Timestamp?)?.toDate();
+      if (tglLahir == null) continue;
+      if (tglLahir.month == todayMonth && tglLahir.day == todayDay) {
+        final lastClaimed = (data['lastBirthdayClaimed'] as Timestamp?)?.toDate();
+        if (lastClaimed != null && lastClaimed.year == now.year) continue;
+
+        await _firestore.collection('notifications').add({
+          'judul': '🎂 Selamat Ulang Tahun!',
+          'isi': 'Selamat ulang tahun! Dapatkan ${data['poin'] ?? 100} bonus poin spesial untukmu!',
+          'tipe': 'birthday',
+          'targetType': 'specific_user',
+          'targetId': doc.id,
+          'aktif': true,
+          'waktu': FieldValue.serverTimestamp(),
+          'createdBy': 'system',
+          'personalized': true,
+        });
+
+        await _firestore.collection('users').doc(doc.id).update({
+          'poin': FieldValue.increment(100),
+          'lastBirthdayClaimed': FieldValue.serverTimestamp(),
+        });
+      }
+    }
+  }
+
+  Future<void> kirimNotifikasiPengingatReward() async {
+    final snapshot = await _firestore
+        .collection('users')
+        .where('isMember', isEqualTo: true)
+        .get();
+
+    for (final doc in snapshot.docs) {
+      final data = doc.data();
+      final poin = data['poin'] ?? 0;
+      if (poin < 50) continue;
+
+      final rewards = await _firestore
+          .collection('rewards')
+          .where('tersedia', isEqualTo: true)
+          .limit(3)
+          .get();
+
+      if (rewards.docs.isEmpty) continue;
+
+      await _firestore.collection('notifications').add({
+        'judul': '🎁 Reward Tersedia!',
+        'isi': 'Kamu punya $poin poin! Tukarkan dengan reward menarik sekarang!',
+        'tipe': 'reward_reminder',
+        'targetType': 'specific_user',
+        'targetId': doc.id,
+        'aktif': true,
+        'waktu': FieldValue.serverTimestamp(),
+        'createdBy': 'system',
+        'personalized': true,
+      });
+    }
+  }
+
+  Stream<QuerySnapshot> getNotifikasiStream() {
+    return _firestore
+        .collection('notifications')
+        .where('aktif', isEqualTo: true)
+        .orderBy('waktu', descending: true)
+        .snapshots();
+  }
+
   Stream<int> getJumlahBelumDibaca() {
     final uid = _auth.currentUser?.uid;
     if (uid == null) return Stream.value(0);

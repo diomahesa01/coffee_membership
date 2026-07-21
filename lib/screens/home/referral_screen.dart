@@ -1,144 +1,179 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../services/user_service.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../models/user_model.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../providers/user_provider.dart';
 
-class ReferralScreen extends StatelessWidget {
+// ─── Token Warna Premium (Diselaraskan dengan Tema Utama Aplikasi) ───
+const _kGreen      = Color(0xFF1B3A2D); // Forest green utama
+const _kWhiteBg    = Color(0xFFFFFFFF); // Latar belakang putih bersih
+const _kPaper      = Color(0xFFFFFBF5); // Latar belakang kartu/form soft
+const _kInk        = Color(0xFF1B3A2D); // Text utama gelap
+const _kMuted      = Color(0xFF9B8E85); // Muted text brown-grey
+const _kGoldLight  = Color(0xFFE6B875); // Emas terang premium
+const _kGoldDark   = Color(0xFF9A6E32); // Emas gelap elegan
+
+class ReferralScreen extends ConsumerWidget {
   const ReferralScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final UserService userService = UserService();
+  Widget build(BuildContext context, WidgetRef ref) {
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: _kWhiteBg,
       appBar: AppBar(
-        title: const Text('Referral Program'),
-        backgroundColor: Colors.brown,
-        foregroundColor: Colors.white,
+        title: Text(
+          'Referral Program',
+          style: GoogleFonts.montserrat(fontWeight: FontWeight.w800, fontSize: 16, letterSpacing: 1),
+        ),
+        centerTitle: true,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        foregroundColor: _kGreen,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
-      body: StreamBuilder<UserModel?>(
-        stream: userService.getUserStream(),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(color: Colors.brown),
+      body: ref.watch(currentUserStreamProvider).when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: _kGreen),
+        ),
+        error: (e, _) => Center(
+          child: Text(
+            'Data tidak ditemukan',
+            style: GoogleFonts.poppins(color: _kMuted),
+          ),
+        ),
+        data: (user) {
+          if (user == null) {
+            return Center(
+              child: Text(
+                'Data tidak ditemukan',
+                style: GoogleFonts.poppins(color: _kMuted),
+              ),
             );
           }
 
-          final user = snapshot.data;
-          if (user == null) {
-            return const Center(child: Text('Data tidak ditemukan'));
-          }
-
           return SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
 
-                /// BANNER INFO
+                // ─── BANNER INFO DENGAN GRADASI EMAS PREMIUM ─────────────────
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(20),
+                  padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF6F4E37), Color(0xFF8B5E3C)],
+                      colors: [_kGoldLight, _kGoldDark],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: _kGoldDark.withOpacity(0.2),
+                        blurRadius: 15,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.people, color: Colors.white, size: 50),
+                      const Icon(Icons.people_alt_rounded, color: Colors.white, size: 48),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'Ajak Teman, Dapat Poin!',
-                        style: TextStyle(
+                        style: GoogleFonts.montserrat(
                           color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Bagikan kode referralmu dan dapatkan\n50 poin untuk setiap teman yang daftar!',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 13,
+                        style: GoogleFonts.poppins(
+                          color: Colors.white.withOpacity(0.9),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 32),
 
-                /// KODE REFERRAL
-                const Text(
-                  'Kode Referral Kamu',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                // ─── KODE REFERRAL KAMU ─────────────────────────────────────
+                _buildSectionTitle('Kode Referral Kamu'),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    color: _kPaper,
+                    borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: Colors.brown.shade200,
-                      width: 2,
+                      color: _kGreen.withOpacity(0.08),
+                      width: 1.5,
                     ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text(
-                            'Kode kamu:',
-                            style: TextStyle(
-                              color: Colors.grey,
-                              fontSize: 13,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Kode kamu:',
+                              style: GoogleFonts.poppins(
+                                color: _kMuted,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w500,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            user.kodeReferral,
-                            style: const TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.brown,
-                              letterSpacing: 4,
+                            const SizedBox(height: 4),
+                            Text(
+                              user.kodeReferral,
+                              style: GoogleFonts.montserrat(
+                                fontSize: 26,
+                                fontWeight: FontWeight.w900,
+                                color: _kGreen,
+                                letterSpacing: 4,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       ElevatedButton.icon(
                         onPressed: () {
-                          Clipboard.setData(
-                              ClipboardData(text: user.kodeReferral));
+                          Clipboard.setData(ClipboardData(text: user.kodeReferral));
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content:
-                                  Text('Kode referral disalin! 📋'),
-                              backgroundColor: Colors.brown,
+                            SnackBar(
+                              content: Text('Kode referral disalin! 📋', style: GoogleFonts.poppins(fontWeight: FontWeight.w600)),
+                              backgroundColor: _kGreen,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                             ),
                           );
                         },
-                        icon: const Icon(Icons.copy, size: 18),
-                        label: const Text('Salin'),
+                        icon: const Icon(Icons.copy_rounded, size: 16),
+                        label: Text('Salin', style: GoogleFonts.montserrat(fontWeight: FontWeight.bold, fontSize: 12)),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.brown,
+                          backgroundColor: _kGreen,
                           foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          elevation: 0,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
@@ -148,85 +183,71 @@ class ReferralScreen extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                /// STATISTIK REFERRAL
+                // ─── STATISTIK REFERRAL (KARTU KEMBAR) ─────────────────────────
                 Row(
                   children: [
                     Expanded(
                       child: _statCard(
                         '${user.totalReferral}',
                         'Total Referral',
-                        Icons.people,
-                        Colors.blue,
+                        Icons.group_add_rounded,
+                        const Color(0xFF6C5CE7), // Soft Purple
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: _statCard(
                         '${user.totalReferral * 50}',
                         'Poin Didapat',
-                        Icons.stars,
-                        Colors.amber,
+                        Icons.stars_rounded,
+                        _kGoldDark,
                       ),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 32),
 
-                /// CARA KERJA
-                const Text(
-                  'Cara Kerja Referral',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                // ─── CARA KERJA REFERRAL ────────────────────────────────────
+                _buildSectionTitle('Cara Kerja Referral'),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
+                    color: _kPaper,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: _kGreen.withOpacity(0.05)),
                   ),
                   child: Column(
                     children: [
                       _langkahReferral(
-                        '1',
-                        Icons.share,
+                        Icons.share_rounded,
                         'Bagikan Kode',
                         'Salin dan bagikan kode referralmu ke teman',
-                        Colors.blue,
+                        const Color(0xFF54A0FF),
                       ),
                       _dividerLangkah(),
                       _langkahReferral(
-                        '2',
-                        Icons.person_add,
+                        Icons.person_add_alt_1_rounded,
                         'Teman Daftar',
                         'Teman daftar membership menggunakan kodemu',
-                        Colors.green,
+                        Colors.green.shade600,
                       ),
                       _dividerLangkah(),
                       _langkahReferral(
-                        '3',
-                        Icons.stars,
+                        Icons.workspace_premium_rounded,
                         'Dapat Poin',
                         'Kamu dapat +50 poin, teman dapat +25 poin bonus',
-                        Colors.amber,
+                        _kGoldDark,
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 32),
 
-                /// RIWAYAT REFERRAL
-                const Text(
-                  'Riwayat Referral',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
+                // ─── RIWAYAT REFERRAL DENGAN FIRESTORE STREAM ──────────────────
+                _buildSectionTitle('Riwayat Referral'),
                 const SizedBox(height: 12),
 
                 StreamBuilder<QuerySnapshot>(
@@ -237,11 +258,12 @@ class ReferralScreen extends StatelessWidget {
                       .orderBy('tanggal', descending: true)
                       .snapshots(),
                   builder: (context, refSnapshot) {
-                    if (refSnapshot.connectionState ==
-                        ConnectionState.waiting) {
+                    if (refSnapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child:
-                            CircularProgressIndicator(color: Colors.brown),
+                        child: Padding(
+                          padding: EdgeInsets.all(20.0),
+                          child: CircularProgressIndicator(color: _kGreen),
+                        ),
                       );
                     }
 
@@ -249,27 +271,29 @@ class ReferralScreen extends StatelessWidget {
 
                     if (riwayat.isEmpty) {
                       return Container(
-                        padding: const EdgeInsets.all(20),
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(16),
+                          color: _kPaper,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _kGreen.withOpacity(0.05)),
                         ),
-                        child: const Center(
+                        child: Center(
                           child: Column(
                             children: [
-                              Icon(Icons.people_outline,
-                                  color: Colors.grey, size: 50),
-                              SizedBox(height: 8),
+                              Icon(Icons.people_outline_rounded, color: _kMuted.withOpacity(0.4), size: 48),
+                              const SizedBox(height: 10),
                               Text(
                                 'Belum ada yang pakai kode kamu',
-                                style: TextStyle(color: Colors.grey),
+                                style: GoogleFonts.poppins(color: _kMuted, fontSize: 13, fontWeight: FontWeight.w600),
                               ),
-                              SizedBox(height: 4),
+                              const SizedBox(height: 4),
                               Text(
                                 'Bagikan kode ke teman sekarang!',
-                                style: TextStyle(
-                                  color: Colors.brown,
-                                  fontSize: 13,
+                                style: GoogleFonts.poppins(
+                                  color: _kGoldDark,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
                                 ),
                               ),
                             ],
@@ -278,81 +302,88 @@ class ReferralScreen extends StatelessWidget {
                       );
                     }
 
-                    return Column(
-                      children: riwayat.map((doc) {
-                        final data = doc.data() as Map<String, dynamic>;
-                        final tanggal =
-                            (data['tanggal'] as Timestamp?)?.toDate();
+                    return ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: riwayat.length,
+                      separatorBuilder: (context, index) => const SizedBox(height: 12),
+                      itemBuilder: (context, index) {
+                        final data = riwayat[index].data() as Map<String, dynamic>;
+                        final tanggal = (data['tanggal'] as Timestamp?)?.toDate();
                         final tanggalStr = tanggal != null
                             ? '${tanggal.day}/${tanggal.month}/${tanggal.year}'
                             : '-';
 
                         return Container(
-                          margin: const EdgeInsets.only(bottom: 10),
                           padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
+                            color: _kPaper,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: _kGreen.withOpacity(0.06), width: 1.5),
                           ),
                           child: Row(
                             children: [
                               Container(
-                                width: 45,
-                                height: 45,
+                                width: 44,
+                                height: 44,
                                 decoration: BoxDecoration(
                                   color: Colors.green.shade50,
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: const Icon(
-                                  Icons.person_add,
-                                  color: Colors.green,
-                                ),
+                                child: Icon(Icons.person_add_alt_1_rounded, color: Colors.green.shade700, size: 20),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       data['namaReferral'] ?? '-',
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w700,
+                                        color: _kInk,
+                                        fontSize: 13,
                                       ),
                                     ),
+                                    const SizedBox(height: 2),
                                     Text(
                                       tanggalStr,
-                                      style: const TextStyle(
-                                        color: Colors.grey,
-                                        fontSize: 12,
+                                      style: GoogleFonts.poppins(
+                                        color: _kMuted,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
+                              const SizedBox(width: 8),
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
                                     '+${data['bonusPoin']} Poin',
-                                    style: const TextStyle(
-                                      color: Colors.green,
-                                      fontWeight: FontWeight.bold,
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.green.shade700,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 13,
                                     ),
                                   ),
+                                  const SizedBox(height: 4),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                                     decoration: BoxDecoration(
                                       color: Colors.green.shade50,
-                                      borderRadius:
-                                          BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(20),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'Berhasil',
-                                      style: TextStyle(
-                                        color: Colors.green,
-                                        fontSize: 11,
+                                      style: GoogleFonts.poppins(
+                                        color: Colors.green.shade700,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
                                   ),
@@ -361,12 +392,11 @@ class ReferralScreen extends StatelessWidget {
                             ],
                           ),
                         );
-                      }).toList(),
+                      },
                     );
                   },
                 ),
-
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
               ],
             ),
           );
@@ -375,65 +405,75 @@ class ReferralScreen extends StatelessWidget {
     );
   }
 
-  Widget _statCard(
-      String value, String label, IconData icon, Color color) {
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: GoogleFonts.montserrat(fontSize: 14, fontWeight: FontWeight.w800, color: _kInk),
+    );
+  }
+
+  Widget _statCard(String value, String label, IconData icon, Color color) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withValues(alpha: 0.08),
-            blurRadius: 10,
-          ),
-        ],
+        color: _kPaper,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _kGreen.withOpacity(0.05)),
       ),
       child: Column(
         children: [
-          Icon(icon, color: color, size: 28),
-          const SizedBox(height: 8),
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.08),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 24),
+          ),
+          const SizedBox(height: 10),
           Text(
             value,
-            style: const TextStyle(
-              fontWeight: FontWeight.bold,
+            style: GoogleFonts.montserrat(
+              fontWeight: FontWeight.w900,
               fontSize: 22,
+              color: _kInk,
             ),
           ),
+          const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(color: Colors.grey, fontSize: 12),
+            style: GoogleFonts.poppins(color: _kMuted, fontSize: 11, fontWeight: FontWeight.w500),
           ),
         ],
       ),
     );
   }
 
-  Widget _langkahReferral(String nomor, IconData icon, String judul,
-      String deskripsi, Color warna) {
+  Widget _langkahReferral(IconData icon, String judul, String deskripsi, Color warna) {
     return Row(
       children: [
         Container(
-          width: 45,
-          height: 45,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: warna.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12),
+            color: warna.withOpacity(0.08),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: Icon(icon, color: warna, size: 22),
+          child: Icon(icon, color: warna, size: 20),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 judul,
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                style: GoogleFonts.poppins(fontWeight: FontWeight.w700, color: _kInk, fontSize: 13),
               ),
+              const SizedBox(height: 1),
               Text(
                 deskripsi,
-                style: const TextStyle(color: Colors.grey, fontSize: 12),
+                style: GoogleFonts.poppins(color: _kMuted, fontSize: 11, height: 1.3),
               ),
             ],
           ),
@@ -443,9 +483,9 @@ class ReferralScreen extends StatelessWidget {
   }
 
   Widget _dividerLangkah() {
-    return const Padding(
-      padding: EdgeInsets.symmetric(vertical: 10),
-      child: Divider(height: 1),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Divider(height: 1, color: _kGreen.withOpacity(0.05)),
     );
   }
 }
