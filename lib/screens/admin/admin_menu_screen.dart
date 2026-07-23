@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../models/menu_model.dart';
 import '../../providers/menu_provider.dart';
+import '../../services/menu_service.dart';
 import '../../constants/admin_design.dart';
 
 class AdminMenuScreen extends ConsumerStatefulWidget {
@@ -22,6 +25,8 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
     final keteranganC = TextEditingController();
     String kategori = MenuModel.kategoriList.first;
     XFile? pickedImage;
+    Uint8List? processedImageBytes;
+    ImageFormat? imageFormat;
     Object? uploadError;
     String? uploadUrl;
     bool isSaving = false;
@@ -63,11 +68,14 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
 
             try {
               String gambarUrl = '';
-              if (pickedImage != null) {
+              if (processedImageBytes != null && imageFormat != null) {
                 gambarUrl = await ref
                     .read(menuServiceProvider)
                     .uploadGambar(
-                      File(pickedImage!.path),
+                      ProcessedImage(
+                        bytes: processedImageBytes!,
+                        format: imageFormat!,
+                      ),
                       onProgress: (p) {
                         setDState(() => uploadProgress = p);
                       },
@@ -90,12 +98,54 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
             } on TimeoutException {
               setDState(() {
                 isSaving = false;
-                uploadError = 'Upload terlalu lama. Silakan periksa koneksi dan coba lagi.';
+                uploadError = 'Upload terlalu lama. Periksa koneksi internet dan coba lagi.';
+              });
+            } on FirebaseException catch (e) {
+              setDState(() {
+                isSaving = false;
+                switch (e.code) {
+                  case 'invalid-format':
+                    uploadError = 'Format gambar tidak didukung. Gunakan PNG, JPG, JPEG, atau HEIC.';
+                    break;
+                  case 'too-large':
+                    uploadError = 'Ukuran gambar masih terlalu besar. Silakan pilih gambar lain.';
+                    break;
+                  case 'permission-denied':
+                    uploadError = 'Tidak memiliki izin untuk mengupload gambar. Hubungi administrator.';
+                    break;
+                  case 'unauthenticated':
+                    uploadError = 'Sesi login telah berakhir. Silakan login ulang.';
+                    break;
+                  case 'object-not-found':
+                    uploadError = 'File gambar tidak dapat dibaca. Silakan pilih gambar lain.';
+                    break;
+                  case 'upload-failed':
+                    uploadError = 'Gagal mengupload gambar ke server. Coba lagi.';
+                    break;
+                  case 'quota-exceeded':
+                    uploadError = 'Kapasitas penyimpanan penuh. Hubungi administrator.';
+                    break;
+                  case 'retry-limit-exceeded':
+                    uploadError = 'Upload gagal setelah beberapa kali percobaan. Periksa koneksi dan coba lagi.';
+                    break;
+                  default:
+                    uploadError = 'Gagal mengupload gambar ke server. (${e.code}) Coba lagi.';
+                }
+              });
+            } on SocketException {
+              setDState(() {
+                isSaving = false;
+                uploadError = 'Koneksi internet terputus. Periksa koneksi dan coba lagi.';
+              });
+            } on HttpException {
+              setDState(() {
+                isSaving = false;
+                uploadError = 'Gagal terhubung ke server. Periksa koneksi internet dan coba lagi.';
               });
             } catch (e) {
               setDState(() {
                 isSaving = false;
-                uploadError = 'Gagal menyimpan menu: $e';
+                uploadError = 'Terjadi kesalahan: ${e.toString()}';
               });
             }
           }
@@ -118,10 +168,40 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
                           .read(menuServiceProvider)
                           .pickGambar();
                       if (image != null) {
-                        setDState(() {
-                          pickedImage = image;
-                          uploadError = null;
-                        });
+                        try {
+                          final processed = await ref
+                              .read(menuServiceProvider)
+                              .prepareGambar(image);
+                          setDState(() {
+                            pickedImage = image;
+                            processedImageBytes = processed.bytes;
+                            imageFormat = processed.format;
+                            uploadError = null;
+                          });
+                        } on FirebaseException catch (e) {
+                          setDState(() {
+                            pickedImage = null;
+                            processedImageBytes = null;
+                            imageFormat = null;
+                            switch (e.code) {
+                              case 'invalid-format':
+                                uploadError = 'Format gambar tidak didukung. Gunakan PNG, JPG, JPEG, atau HEIC.';
+                                break;
+                              case 'too-large':
+                                uploadError = 'Ukuran gambar masih terlalu besar. Silakan pilih gambar lain.';
+                                break;
+                              default:
+                                uploadError = 'File gambar tidak dapat dibaca. Silakan pilih gambar lain.';
+                            }
+                          });
+                        } catch (_) {
+                          setDState(() {
+                            pickedImage = null;
+                            processedImageBytes = null;
+                            imageFormat = null;
+                            uploadError = 'File gambar tidak dapat dibaca. Silakan pilih gambar lain.';
+                          });
+                        }
                       }
                     },
                     child: Container(
@@ -131,19 +211,19 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
                         color: AdminStyle.divider.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(AdminStyle.inputRadius),
                         border: Border.all(
-                          color: pickedImage != null
+                          color: processedImageBytes != null
                               ? AdminStyle.success
                               : AdminStyle.divider,
                         ),
                       ),
-                      child: pickedImage != null
+                      child: processedImageBytes != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(AdminStyle.inputRadius - 1),
                               child: Stack(
                                 fit: StackFit.expand,
                                 children: [
-                                  Image.file(
-                                    File(pickedImage!.path),
+                                  Image.memory(
+                                    processedImageBytes!,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => const Icon(
                                       Icons.broken_image,
@@ -156,7 +236,11 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
                                     right: 6,
                                     child: GestureDetector(
                                       onTap: isSaving ? null : () {
-                                        setDState(() => pickedImage = null);
+                                        setDState(() {
+                                          pickedImage = null;
+                                          processedImageBytes = null;
+                                          imageFormat = null;
+                                        });
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
@@ -234,22 +318,24 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: kategori,
-                    enabled: !isSaving,
-                    decoration: InputDecoration(
-                      labelText: 'Kategori',
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(AdminStyle.inputRadius),
+                  IgnorePointer(
+                    ignoring: isSaving,
+                    child: DropdownButtonFormField<String>(
+                      initialValue: kategori,
+                      decoration: InputDecoration(
+                        labelText: 'Kategori',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(AdminStyle.inputRadius),
+                        ),
+                        prefixIcon: const Icon(Icons.category_outlined),
                       ),
-                      prefixIcon: const Icon(Icons.category_outlined),
+                      items: MenuModel.kategoriList
+                          .map((k) => DropdownMenuItem(value: k, child: Text(k)))
+                          .toList(),
+                      onChanged: (v) => setDState(() => kategori = v ?? MenuModel.kategoriList.first),
                     ),
-                    items: MenuModel.kategoriList
-                        .map((k) => DropdownMenuItem(value: k, child: Text(k)))
-                        .toList(),
-                    onChanged: (v) => setDState(() => kategori = v ?? MenuModel.kategoriList.first),
                   ),
-                  if (isSaving && pickedImage != null) ...[
+                  if (isSaving && processedImageBytes != null) ...[
                     const SizedBox(height: 14),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,21 +365,44 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
                   if (uploadError != null) ...[
                     const SizedBox(height: 12),
                     Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: AdminStyle.error.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(AdminStyle.smallRadius),
                       ),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.error_outline, color: Colors.red, size: 18),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              '$uploadError',
-                              style: GoogleFonts.poppins(
-                                fontSize: 11,
-                                color: Colors.red,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.error_outline, color: Colors.red, size: 18),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '$uploadError',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 11,
+                                    color: Colors.red,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: handleSave,
+                              icon: const Icon(Icons.refresh, size: 16),
+                              label: const Text('Coba Lagi'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AdminStyle.error,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(AdminStyle.buttonRadius),
+                                ),
                               ),
                             ),
                           ),
@@ -305,11 +414,15 @@ class _AdminMenuScreenState extends ConsumerState<AdminMenuScreen> {
               ),
             ),
             actions: [
-              if (!isSaving)
-                TextButton(
-                  onPressed: () => Navigator.pop(ctx),
-                  child: const Text('Batal'),
+              TextButton(
+                onPressed: isSaving ? null : () => Navigator.pop(ctx),
+                child: Text(
+                  'Batal',
+                  style: GoogleFonts.poppins(
+                    color: isSaving ? AdminStyle.muted : AdminStyle.error,
+                  ),
                 ),
+              ),
               ElevatedButton(
                 onPressed: isSaving ? null : handleSave,
                 style: ElevatedButton.styleFrom(

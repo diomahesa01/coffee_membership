@@ -25,7 +25,7 @@ import 'screens/home/aktivasi_membership_screen.dart';
 import 'screens/home/notification_screen.dart';
 import 'screens/admin/admin_screen.dart';
 import 'screens/home/forgot_password_screen.dart';
-import 'screens/kasir/kasir_screen.dart';
+import 'features/cashier/screens/cashier_shell_screen.dart';
 import 'features/wallet/screens/wallet_screen.dart';
 import 'features/coupons/screens/coupon_screen.dart';
 import 'features/stamp_card/screens/stamp_card_screen.dart';
@@ -140,7 +140,7 @@ class MyApp extends StatelessWidget {
 
         '/forgot-password': (context) => const ForgotPasswordScreen(),
 
-        '/kasir': (context) => const KasirScreen(),
+        '/kasir': (context) => const CashierShellScreen(),
 
         '/wallet': (context) => const WalletScreen(),
         '/coupons': (context) => const CouponScreen(),
