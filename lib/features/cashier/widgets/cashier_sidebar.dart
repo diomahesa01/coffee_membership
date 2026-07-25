@@ -4,20 +4,21 @@ import 'package:google_fonts/google_fonts.dart';
 
 class CashierSidebar extends ConsumerWidget {
   final VoidCallback? onInputMenuTap;
+  final VoidCallback? onClose;
 
-  const CashierSidebar({super.key, this.onInputMenuTap});
+  const CashierSidebar({super.key, this.onInputMenuTap, this.onClose});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Drawer(
-      backgroundColor: const Color(0xFF2C1810),
+    return Container(
+      width: 280,
+      color: const Color(0xFF2C1810),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
               child: Row(
                 children: [
                   Container(
@@ -39,6 +40,20 @@ class CashierSidebar extends ConsumerWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
+                  const Spacer(),
+                  GestureDetector(
+                    onTap: onClose,
+                    child: Container(
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(Icons.close,
+                          color: Colors.white, size: 18),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -47,13 +62,13 @@ class CashierSidebar extends ConsumerWidget {
             _SidebarItem(
               icon: Icons.store_rounded,
               label: 'Home',
-              onTap: () => Navigator.pop(context),
+              onTap: () => onClose?.call(),
             ),
             _SidebarItem(
               icon: Icons.menu_book_rounded,
               label: 'Input Menu',
               onTap: () {
-                Navigator.pop(context);
+                onClose?.call();
                 onInputMenuTap?.call();
               },
             ),

@@ -430,11 +430,19 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
                     StreamBuilder<QuerySnapshot>(
                       stream: productService.getCategories(),
                       builder: (context, snapshot) {
-                        final categories = <String>['Pilih Kategori'];
+                        final List<String> categories = [];
                         if (snapshot.hasData) {
                           for (final doc in snapshot.data!.docs) {
                             final data = doc.data() as Map<String, dynamic>;
                             categories.add(data['name'] as String);
+                          }
+                          if (_selectedCategory != null &&
+                              !categories.contains(_selectedCategory)) {
+                            Future.microtask(() {
+                              if (mounted) {
+                                setState(() => _selectedCategory = null);
+                              }
+                            });
                           }
                         }
                         return Container(
@@ -445,42 +453,39 @@ class _ProductFormSheetState extends ConsumerState<_ProductFormSheet> {
                             border: Border.all(color: Colors.grey[300]!),
                           ),
                           child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: _selectedCategory != null &&
-                                      categories.contains(_selectedCategory)
-                                  ? _selectedCategory
-                                  : categories.first,
+                            child: DropdownButtonFormField<String>(
+                              key: const ValueKey('category_dropdown'),
+                              value: _selectedCategory,
+                              hint: Text('Pilih Kategori',
+                                  style: GoogleFonts.dmSans(
+                                      color: Colors.grey[400], fontSize: 14)),
                               isExpanded: true,
+                              decoration: const InputDecoration(
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.zero,
+                              ),
                               style: GoogleFonts.dmSans(
                                   fontSize: 14, color: const Color(0xFF3E2723)),
                               items: categories.map((cat) {
-                                final isPlaceholder = cat == 'Pilih Kategori';
                                 return DropdownMenuItem(
-                                  value: isPlaceholder ? null : cat,
-                                  child: Text(isPlaceholder ? cat : cat,
+                                  value: cat,
+                                  child: Text(cat,
                                       style: GoogleFonts.dmSans(
-                                          color: isPlaceholder
-                                              ? Colors.grey
-                                              : const Color(0xFF3E2723))),
+                                          color: const Color(0xFF3E2723))),
                                 );
                               }).toList(),
                               onChanged: (v) {
-                                if (v != null) {
-                                  setState(
-                                      () => _selectedCategory = v);
-                                }
+                                setState(() => _selectedCategory = v);
+                              },
+                              validator: (v) {
+                                if (v == null) return 'Silakan pilih kategori';
+                                return null;
                               },
                             ),
                           ),
                         );
                       },
                     ),
-                    if (_selectedCategory == null) ...[
-                      const SizedBox(height: 4),
-                      Text('Silakan pilih kategori',
-                          style: GoogleFonts.dmSans(
-                              color: Colors.red[400], fontSize: 11)),
-                    ],
                     const SizedBox(height: 18),
                     _FieldLabel('Foto Menu'),
                     const SizedBox(height: 6),

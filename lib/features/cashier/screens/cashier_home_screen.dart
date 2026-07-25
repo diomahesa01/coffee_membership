@@ -17,7 +17,7 @@ class CashierHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _CashierHomeScreenState extends ConsumerState<CashierHomeScreen> {
-  final _scaffoldKey = GlobalKey<ScaffoldState>();
+  bool _isSidebarOpen = false;
   final _searchController = TextEditingController();
 
   // Removed hardcoded categories -- now loaded from Firestore via _buildCategoryFilter
@@ -39,28 +39,59 @@ class _CashierHomeScreenState extends ConsumerState<CashierHomeScreen> {
     ref.read(cashierSearchProvider.notifier).state = _searchController.text.trim().toLowerCase();
   }
 
+  void _openSidebar() {
+    setState(() => _isSidebarOpen = true);
+  }
+
+  void _closeSidebar() {
+    setState(() => _isSidebarOpen = false);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: _scaffoldKey,
-      backgroundColor: const Color(0xFFFDF6EE),
-      drawer: CashierSidebar(
-        onInputMenuTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-                builder: (_) => const CashierMenuManagementScreen()),
-          );
-        },
-      ),
-      body: Column(
-        children: [
-          _buildHeader(),
-          _buildCategoryFilter(),
-          Expanded(child: _buildProductGrid()),
-          _buildCartSection(),
-        ],
-      ),
+    return Stack(
+      children: [
+        Column(
+          children: [
+            _buildHeader(),
+            _buildCategoryFilter(),
+            Expanded(child: _buildProductGrid()),
+            _buildCartSection(),
+          ],
+        ),
+        AnimatedOpacity(
+          duration: const Duration(milliseconds: 300),
+          opacity: _isSidebarOpen ? 1.0 : 0.0,
+          child: IgnorePointer(
+            ignoring: !_isSidebarOpen,
+            child: GestureDetector(
+              onTap: _closeSidebar,
+              child: Container(color: Colors.black.withValues(alpha: 0.5)),
+            ),
+          ),
+        ),
+        AnimatedPositioned(
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOutCubic,
+          left: _isSidebarOpen ? 0 : -280,
+          top: 0,
+          bottom: 0,
+          child: SizedBox(
+            width: 280,
+            child: CashierSidebar(
+              onClose: _closeSidebar,
+              onInputMenuTap: () {
+                _closeSidebar();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const CashierMenuManagementScreen()),
+                );
+              },
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -81,7 +112,7 @@ class _CashierHomeScreenState extends ConsumerState<CashierHomeScreen> {
           Row(
             children: [
               GestureDetector(
-                onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                onTap: _openSidebar,
                 child: Container(
                   width: 36,
                   height: 36,
