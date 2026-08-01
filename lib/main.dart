@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'firebase_options.dart';
 import 'services/notification_service.dart';
+import 'l10n/app_localizations.dart';
+import 'theme/app_theme.dart';
+import 'features/cashier/models/cashier_settings.dart';
+import 'features/cashier/providers/cashier_provider.dart';
 
 // Import Halaman Splash Screen Baru
 import 'screens/splash/splash_screen.dart'; 
@@ -73,21 +78,33 @@ void main() async {
   }
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     print("MyApp BUILD");
+
+    final settings = ref.watch(cashierSettingsProvider);
 
     return MaterialApp(
       title: 'Coffee Membership',
       debugShowCheckedModeBanner: false,
 
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
-        useMaterial3: true,
-      ),
+      locale: settings.flutterLocale,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+
+      theme: AppTheme.light,
+      darkTheme: AppTheme.dark,
+      themeMode: settings.theme == CashierThemeOption.dark
+          ? ThemeMode.dark
+          : ThemeMode.light,
 
       // 1. Mengubah rute awal aplikasi ke halaman Splash Screen
       initialRoute: '/splash',

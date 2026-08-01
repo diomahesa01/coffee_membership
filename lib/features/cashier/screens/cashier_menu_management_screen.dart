@@ -153,6 +153,8 @@ class _ProductsTab extends ConsumerWidget {
                         context, ref, product),
                     onDelete: () => _confirmDeleteProduct(
                         context, ref, product),
+                    onToggleAvailability: () => _confirmToggleAvailability(
+                        context, ref, product),
                   );
                 },
               );
@@ -176,6 +178,59 @@ class _ProductsTab extends ConsumerWidget {
         },
       ),
     );
+  }
+
+  Future<void> _confirmToggleAvailability(
+      BuildContext context, WidgetRef ref, CashierProduct product) async {
+    final willClose = product.tersedia;
+    final title = willClose ? 'Tutup Menu ${product.nama}?' : 'Buka kembali menu ${product.nama}?';
+    final content = willClose
+        ? 'Menu ini tidak akan dapat ditambahkan ke pesanan baru sampai dibuka kembali.'
+        : 'Menu ini akan tersedia kembali untuk dipesan.';
+    final confirmLabel = willClose ? 'Tutup Menu' : 'Buka Menu';
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(title,
+            style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.w700)),
+        content: Text(content, style: GoogleFonts.dmSans()),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child:
+                Text('Batal', style: GoogleFonts.dmSans(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(confirmLabel,
+                style: GoogleFonts.dmSans(
+                    color: willClose ? Colors.red : Colors.green,
+                    fontWeight: FontWeight.w600)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await ref.read(cashierProductProvider).toggleAvailability(
+            product.id,
+            product.tersedia,
+          );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              willClose
+                  ? '✓ Menu ${product.nama} berhasil ditutup.'
+                  : '✓ Menu ${product.nama} tersedia kembali.',
+              style: GoogleFonts.dmSans(),
+            ),
+            backgroundColor: Colors.green,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _confirmDeleteProduct(
@@ -663,15 +718,18 @@ class _ProductManageCard extends StatelessWidget {
   final CashierProduct product;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
+  final VoidCallback onToggleAvailability;
 
   const _ProductManageCard({
     required this.product,
     required this.onEdit,
     required this.onDelete,
+    required this.onToggleAvailability,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isAvailable = product.tersedia;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -685,83 +743,159 @@ class _ProductManageCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
-              color: const Color(0xFF3E2723).withValues(alpha: 0.06),
-              borderRadius: BorderRadius.circular(14),
-              image: product.gambarUrl.isNotEmpty
-                  ? DecorationImage(
-                      image: NetworkImage(product.gambarUrl),
-                      fit: BoxFit.cover,
-                    )
-                  : null,
-            ),
-            child: product.gambarUrl.isEmpty
-                ? const Icon(Icons.coffee_rounded,
-                    color: Color(0xFF3E2723), size: 26)
-                : null,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(product.nama,
-                    style: GoogleFonts.dmSans(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: const Color(0xFF3E2723))),
-                const SizedBox(height: 2),
-                Text(Formatters.currency(product.harga),
-                    style: GoogleFonts.dmSans(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        color: const Color(0xFFD4A04A))),
-                const SizedBox(height: 2),
-                Container(
+          Row(
+            children: [
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF3E2723).withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(14),
+                  image: product.gambarUrl.isNotEmpty
+                      ? DecorationImage(
+                          image: NetworkImage(product.gambarUrl),
+                          fit: BoxFit.cover,
+                        )
+                      : null,
+                ),
+                child: product.gambarUrl.isEmpty
+                    ? Icon(Icons.coffee_rounded,
+                        color: isAvailable
+                            ? const Color(0xFF3E2723)
+                            : Colors.grey[400],
+                        size: 26)
+                    : null,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(product.nama,
+                        style: GoogleFonts.dmSans(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14,
+                            color: isAvailable
+                                ? const Color(0xFF3E2723)
+                                : Colors.grey[500])),
+                    const SizedBox(height: 2),
+                    Text(Formatters.currency(product.harga),
+                        style: GoogleFonts.dmSans(
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                            color: const Color(0xFFD4A04A))),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF3E2723)
+                                .withValues(alpha: 0.06),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(product.kategori,
+                              style: GoogleFonts.dmSans(
+                                  fontSize: 10,
+                                  color: const Color(0xFF3E2723))),
+                        ),
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: isAvailable
+                                ? Colors.green[50]
+                                : Colors.orange[50],
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                isAvailable
+                                    ? Icons.check_circle
+                                    : Icons.remove_circle,
+                                size: 10,
+                                color: isAvailable
+                                    ? Colors.green[700]
+                                    : Colors.orange[700],
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                isAvailable ? 'Tersedia' : 'Tidak Tersedia',
+                                style: GoogleFonts.dmSans(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                  color: isAvailable
+                                      ? Colors.green[700]
+                                      : Colors.orange[700],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: onToggleAvailability,
+                child: Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF3E2723).withValues(alpha: 0.06),
+                    color: isAvailable
+                        ? Colors.orange[50]
+                        : Colors.green[50],
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Text(product.kategori,
-                      style: GoogleFonts.dmSans(
-                          fontSize: 10, color: const Color(0xFF3E2723))),
+                  child: Text(
+                    isAvailable ? 'Tutup Menu' : 'Buka Menu',
+                    style: GoogleFonts.dmSans(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                      color: isAvailable
+                          ? Colors.orange[700]
+                          : Colors.green[700],
+                    ),
+                  ),
                 ),
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: onEdit,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: const Color(0xFF3E2723).withValues(alpha: 0.06),
-                borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.edit_outlined,
-                  color: Color(0xFF3E2723), size: 18),
-            ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onDelete,
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Colors.red[50],
-                borderRadius: BorderRadius.circular(10),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: onEdit,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF3E2723).withValues(alpha: 0.06),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.edit_outlined,
+                      color: Color(0xFF3E2723), size: 18),
+                ),
               ),
-              child:
-                  Icon(Icons.delete_outline, color: Colors.red[400], size: 18),
-            ),
+              const SizedBox(width: 8),
+              GestureDetector(
+                onTap: onDelete,
+                child: Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: Colors.red[50],
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(Icons.delete_outline,
+                      color: Colors.red[400], size: 18),
+                ),
+              ),
+            ],
           ),
         ],
       ),

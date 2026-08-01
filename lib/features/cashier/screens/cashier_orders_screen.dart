@@ -70,7 +70,6 @@ class CashierOrdersScreen extends ConsumerWidget {
 
   Widget _buildCategoryFilter(WidgetRef ref, productService, String? selectedCategory) {
     return Container(
-      height: 52,
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
       child: StreamBuilder<dynamic>(
         stream: productService.getCategories(),
@@ -82,20 +81,107 @@ class CashierOrdersScreen extends ConsumerWidget {
             }
           }
 
-          return ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              _CategoryChip(
-                label: 'Semua',
-                selected: selectedCategory == null,
-                onTap: () => ref.read(selectedCategoryProvider.notifier).state = null,
+          return Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: Colors.grey[300]!),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: PopupMenuButton<String>(
+              onSelected: (value) {
+                ref.read(selectedCategoryProvider.notifier).state =
+                    value == 'Semua Kategori' ? null : value;
+              },
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              ...categories.map((cat) => _CategoryChip(
-                label: cat,
-                selected: selectedCategory == cat,
-                onTap: () => ref.read(selectedCategoryProvider.notifier).state = cat,
-              )),
-            ],
+              elevation: 4,
+              offset: const Offset(0, 8),
+              itemBuilder: (context) {
+                final items = <PopupMenuEntry<String>>[
+                  PopupMenuItem<String>(
+                    value: 'Semua Kategori',
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.check,
+                          size: 16,
+                          color: selectedCategory == null
+                              ? const Color(0xFF3E2723)
+                              : Colors.transparent,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Semua Kategori',
+                          style: GoogleFonts.dmSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF3E2723),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ];
+                for (final cat in categories) {
+                  items.add(
+                    PopupMenuItem<String>(
+                      value: cat,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.check,
+                            size: 16,
+                            color: selectedCategory == cat
+                                ? const Color(0xFF3E2723)
+                                : Colors.transparent,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            cat,
+                            style: GoogleFonts.dmSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: const Color(0xFF3E2723),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                return items;
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                child: Row(
+                  children: [
+                    Icon(Icons.category_rounded,
+                        color: const Color(0xFF3E2723).withValues(alpha: 0.5),
+                        size: 20),
+                    const SizedBox(width: 10),
+                    Text(
+                      selectedCategory ?? 'Semua Kategori',
+                      style: GoogleFonts.dmSans(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF3E2723),
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(Icons.keyboard_arrow_down_rounded,
+                        color: Colors.grey[500], size: 22),
+                  ],
+                ),
+              ),
+            ),
           );
         },
       ),
@@ -143,13 +229,20 @@ class CashierOrdersScreen extends ConsumerWidget {
             final data = doc.data() as Map<String, dynamic>;
             final product = CashierProduct.fromFirestore(data, doc.id);
 
-            if (!product.tersedia) {
-              return const SizedBox.shrink();
-            }
-
             return _ProductCard(
               product: product,
-              onTap: () => ref.read(cartProvider.notifier).addItem(product),
+              onTap: () {
+                final added = ref.read(cartProvider.notifier).addItem(product);
+                if (!added && context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('${product.nama} sedang tidak tersedia.',
+                          style: GoogleFonts.dmSans()),
+                      backgroundColor: Colors.orange[800],
+                    ),
+                  );
+                }
+              },
             );
           },
         );
@@ -449,57 +542,6 @@ class CashierOrdersScreen extends ConsumerWidget {
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _CategoryChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.only(right: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? const Color(0xFF3E2723)
-              : Colors.white,
-          borderRadius: BorderRadius.circular(50),
-          border: Border.all(
-            color: selected
-                ? const Color(0xFF3E2723)
-                : Colors.grey[300]!,
-          ),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: const Color(0xFF3E2723).withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  ),
-                ]
-              : null,
-        ),
-        child: Text(
-          label,
-          style: GoogleFonts.dmSans(
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : const Color(0xFF3E2723),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ProductCard extends StatelessWidget {
   final CashierProduct product;
   final VoidCallback onTap;
@@ -511,8 +553,9 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAvailable = product.tersedia;
     return GestureDetector(
-      onTap: onTap,
+      onTap: isAvailable ? onTap : null,
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -532,11 +575,12 @@ class _ProductCard extends StatelessWidget {
               width: 48,
               height: 48,
               decoration: BoxDecoration(
-                color: const Color(0xFF3E2723).withValues(alpha: 0.06),
+                color: const Color(0xFF3E2723).withValues(alpha: isAvailable ? 0.06 : 0.02),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: const Icon(Icons.coffee_rounded,
-                  color: Color(0xFF3E2723), size: 24),
+              child: Icon(Icons.coffee_rounded,
+                  color: isAvailable ? const Color(0xFF3E2723) : Colors.grey[400],
+                  size: 24),
             ),
             const SizedBox(height: 8),
             Padding(
@@ -549,19 +593,36 @@ class _ProductCard extends StatelessWidget {
                 style: GoogleFonts.dmSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF3E2723),
+                  color: isAvailable ? const Color(0xFF3E2723) : Colors.grey[400],
                 ),
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              Formatters.currency(product.harga),
-              style: GoogleFonts.dmSans(
-                fontSize: 10,
-                color: const Color(0xFFD4A04A),
-                fontWeight: FontWeight.w600,
+            if (isAvailable)
+              Text(
+                Formatters.currency(product.harga),
+                style: GoogleFonts.dmSans(
+                  fontSize: 10,
+                  color: const Color(0xFFD4A04A),
+                  fontWeight: FontWeight.w600,
+                ),
+              )
+            else
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: Colors.orange[700]!.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  'Tidak Tersedia',
+                  style: GoogleFonts.dmSans(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
               ),
-            ),
           ],
         ),
       ),

@@ -5,8 +5,9 @@ import '../providers/cashier_provider.dart';
 
 class CashierProfileScreen extends ConsumerWidget {
   final VoidCallback onLogout;
+  final VoidCallback? onBack;
 
-  const CashierProfileScreen({super.key, required this.onLogout});
+  const CashierProfileScreen({super.key, required this.onLogout, this.onBack});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -99,6 +100,17 @@ class CashierProfileScreen extends ConsumerWidget {
       ),
       child: Column(
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GestureDetector(
+              onTap: onBack,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: const Icon(Icons.arrow_back_rounded,
+                    color: Colors.white, size: 24),
+              ),
+            ),
+          ),
           Container(
             width: 72,
             height: 72,
